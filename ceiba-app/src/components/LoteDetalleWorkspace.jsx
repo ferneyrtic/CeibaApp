@@ -945,23 +945,34 @@ export default function LoteDetalleWorkspace({
 
                               if (isAbono) {
                                 return (
-                                  <span style={{
-                                    padding: '2px 8px', borderRadius: 4, fontSize: 10, fontWeight: 700,
-                                    background: isMora ? '#fee2e2' : '#fef3c7',
-                                    color: isMora ? '#dc2626' : '#d97706',
-                                    border: isMora ? '1px solid #fca5a5' : '1px solid #fde68a',
-                                    whiteSpace: 'nowrap'
-                                  }}>
-                                    {isMora ? 'ABONO EN MORA' : 'ABONO AL DÍA'}
+                                  <span
+                                    title={isMora ? 'Abono parcial con fecha vencida (en mora)' : 'Abono parcial vigente (al día)'}
+                                    style={{
+                                      display: 'inline-flex', alignItems: 'center', gap: 4,
+                                      padding: '3px 8px', borderRadius: 6, fontSize: 10, fontWeight: 800,
+                                      background: isMora ? '#fee2e2' : '#fef3c7',
+                                      color: isMora ? '#b91c1c' : '#b45309',
+                                      border: isMora ? '1.5px solid #ef4444' : '1.5px solid #f59e0b',
+                                      whiteSpace: 'nowrap'
+                                    }}>
+                                    <span>{isMora ? '🔴' : '🟡'}</span>
+                                    <span>{isMora ? 'ABONO EN MORA' : 'ABONO AL DÍA'}</span>
                                   </span>
                                 );
                               }
 
+                              const badgeStyle = c.estado_cuota === 'PAGA'
+                                ? { background: '#dcfce7', color: '#15803d', border: '1px solid #86efac' }
+                                : c.estado_cuota === 'VENCIDA'
+                                ? { background: '#fee2e2', color: '#dc2626', border: '1px solid #fca5a5' }
+                                : c.estado_cuota === 'POR VENCER'
+                                ? { background: '#ffedd5', color: '#c2410c', border: '1px solid #fdba74' }
+                                : { background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe' };
+
                               return (
                                 <span style={{
-                                  padding: '2px 8px', borderRadius: 4, fontSize: 10, fontWeight: 700,
-                                  background: c.estado_cuota === 'PAGA' ? '#f0f9ff' : c.estado_cuota === 'VENCIDA' ? '#fef2f2' : '#f0fdf4',
-                                  color: c.estado_cuota === 'PAGA' ? '#0284c7' : c.estado_cuota === 'VENCIDA' ? '#dc2626' : '#16a34a'
+                                  padding: '3px 8px', borderRadius: 6, fontSize: 10, fontWeight: 700,
+                                  ...badgeStyle
                                 }}>
                                   {c.estado_cuota}
                                 </span>

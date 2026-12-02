@@ -157,67 +157,82 @@ export default function ModalEditarCuota({ cuota, onClose, onSuccess }) {
             )}
           </div>
           <div>
-            <label style={{ fontSize: 11, fontWeight: 600, display: 'block', marginBottom: 3 }}>Estado de la Cuota:</label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginBottom: 6 }}>
-              <button
-                type="button"
-                onClick={() => setEstadoCuota('PAGA')}
-                style={{
-                  padding: '5px 4px',
-                  fontSize: 10.5,
-                  fontWeight: 700,
-                  borderRadius: 6,
-                  cursor: 'pointer',
-                  border: estadoCuota === 'PAGA' ? '2px solid #22c55e' : '1px solid var(--border)',
-                  background: estadoCuota === 'PAGA' ? 'rgba(34, 197, 94, 0.2)' : 'var(--bg-card)',
-                  color: estadoCuota === 'PAGA' ? '#22c55e' : 'var(--text-muted)'
-                }}
-              >
-                ✓ PAGA
-              </button>
-              <button
-                type="button"
-                onClick={() => setEstadoCuota('ABONO AL DÍA')}
-                style={{
-                  padding: '5px 4px',
-                  fontSize: 10.5,
-                  fontWeight: 700,
-                  borderRadius: 6,
-                  cursor: 'pointer',
-                  border: estadoCuota === 'ABONO AL DÍA' ? '2px solid #f59e0b' : '1px solid var(--border)',
-                  background: estadoCuota === 'ABONO AL DÍA' ? 'rgba(245, 158, 11, 0.2)' : 'var(--bg-card)',
-                  color: estadoCuota === 'ABONO AL DÍA' ? '#d97706' : 'var(--text-muted)'
-                }}
-              >
-                🟡 ABONO AL DÍA
-              </button>
-              <button
-                type="button"
-                onClick={() => setEstadoCuota('ABONO EN MORA')}
-                style={{
-                  padding: '5px 4px',
-                  fontSize: 10.5,
-                  fontWeight: 700,
-                  borderRadius: 6,
-                  cursor: 'pointer',
-                  border: estadoCuota === 'ABONO EN MORA' ? '2px solid #ef4444' : '1px solid var(--border)',
-                  background: estadoCuota === 'ABONO EN MORA' ? 'rgba(239, 68, 68, 0.2)' : 'var(--bg-card)',
-                  color: estadoCuota === 'ABONO EN MORA' ? '#dc2626' : 'var(--text-muted)'
-                }}
-              >
-                🔴 ABONO EN MORA
-              </button>
+            <label style={{ fontSize: 11, fontWeight: 700, display: 'block', marginBottom: 5 }}>Estado de la Cuota:</label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+              {[
+                { key: 'PAGA', label: '✓ PAGA', color: '#15803d', bg: '#dcfce7', border: '#22c55e' },
+                { key: 'AL DÍA', label: '🔵 AL DÍA', color: '#1d4ed8', bg: '#dbeafe', border: '#3b82f6' },
+                { key: 'POR VENCER', label: '🟠 POR VENCER', color: '#c2410c', bg: '#ffedd5', border: '#f97316' },
+                { key: 'ABONO AL DÍA', label: '🟡 ABONO AL DÍA', color: '#b45309', bg: '#fef3c7', border: '#f59e0b' },
+                { key: 'ABONO EN MORA', label: '🔴 ABONO EN MORA', color: '#b91c1c', bg: '#fee2e2', border: '#ef4444' },
+                { key: 'VENCIDA', label: '⛔ VENCIDA', color: '#991b1b', bg: '#fecaca', border: '#dc2626' },
+              ].map(st => {
+                const active = estadoCuota === st.key;
+                return (
+                  <button
+                    key={st.key}
+                    type="button"
+                    onClick={() => setEstadoCuota(st.key)}
+                    style={{
+                      padding: '6px 4px',
+                      fontSize: 10.5,
+                      fontWeight: 800,
+                      borderRadius: 6,
+                      cursor: 'pointer',
+                      border: active ? `2px solid ${st.border}` : '1px solid var(--border)',
+                      background: active ? st.bg : 'var(--bg-card)',
+                      color: active ? st.color : 'var(--text-muted)',
+                      boxShadow: active ? `0 0 0 2px ${st.bg}` : 'none',
+                      transition: 'all 0.12s ease',
+                    }}
+                  >
+                    {st.label}
+                  </button>
+                );
+              })}
             </div>
-            <select
-              className="search-input"
-              value={estadoCuota}
-              onChange={e => setEstadoCuota(e.target.value)}
-              style={{ width: '100%' }}
-            >
-              {ESTADOS_VALIDOS.map(est => <option key={est} value={est}>{est}</option>)}
-            </select>
           </div>
         </div>
+
+        {/* Banner explicativo distintivo para Abono Al Día vs Abono en Mora */}
+        {(estadoCuota === 'ABONO AL DÍA' || estadoCuota === 'ABONO EN MORA') && (
+          <div style={{
+            padding: '9px 12px',
+            borderRadius: 8,
+            fontSize: 11.5,
+            lineHeight: 1.4,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 10,
+            background: estadoCuota === 'ABONO EN MORA' ? '#fef2f2' : '#fffbeb',
+            border: estadoCuota === 'ABONO EN MORA' ? '1.5px solid #fca5a5' : '1.5px solid #fcd34d',
+            color: estadoCuota === 'ABONO EN MORA' ? '#991b1b' : '#92400e',
+          }}>
+            <div>
+              {estadoCuota === 'ABONO EN MORA' ? (
+                <>
+                  <strong>🔴 ABONO EN MORA (Cuota vencida con pago parcial):</strong> El cliente abonó una parte, pero la fecha de vencimiento ya pasó y el saldo faltante sigue contando como <strong>mora</strong>.
+                </>
+              ) : (
+                <>
+                  <strong>🟡 ABONO AL DÍA (Cuota vigente con pago parcial):</strong> El cliente adelantó una parte antes de su vencimiento; la cuota <strong>NO cuenta en mora</strong> hasta su fecha límite.
+                </>
+              )}
+            </div>
+            {Number(valorCuota) > 0 && (
+              <div style={{
+                flexShrink: 0, textAlign: 'right', padding: '4px 8px', borderRadius: 6,
+                background: '#ffffff', border: '1px solid rgba(0,0,0,0.08)', fontWeight: 700
+              }}>
+                <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Faltante</div>
+                <div style={{ color: estadoCuota === 'ABONO EN MORA' ? '#dc2626' : '#d97706' }}>
+                  {formatCOP(Math.max(0, (Number(valorCuota) || 0) - (Number(valorPagado) || 0)))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Datos del pago */}
         <div style={{ background: 'var(--bg-card2)', border: '1px solid var(--border)', borderRadius: 8, padding: 12 }}>
