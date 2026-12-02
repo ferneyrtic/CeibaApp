@@ -935,13 +935,16 @@ export default function LoteDetalleWorkspace({
                             {(() => {
                               const vPag = Number(c.valor_pagado) || 0;
                               const vCuo = Number(c.valor_cuota) || 0;
+                              const vPactada = Number(currentVenta?.valor_cuota) || 0;
                               const abonoPrev = Number(c.abonoPrevio) || 0;
                               const totalCubierto = vPag + abonoPrev;
                               const estRaw = String(c.estado_cuota || '').toUpperCase();
+                              const obsRaw = String(c.observacion || '').toUpperCase();
                               const todayStr = new Date().toISOString().slice(0, 10);
                               const fvStr = c.fecha_vencimiento ? String(c.fecha_vencimiento).slice(0, 10) : '';
-                              const isMora = (fvStr && fvStr < todayStr) || estRaw === 'VENCIDA' || estRaw.includes('MORA');
-                              const isAbono = estRaw.startsWith('ABONO') || (estRaw !== 'PAGA' && totalCubierto > 0 && totalCubierto < vCuo - 50);
+                              const isMora = obsRaw.includes('ABONO EN MORA') || (!obsRaw.includes('ABONO AL DÍA') && ((fvStr && fvStr < todayStr) || estRaw === 'VENCIDA' || estRaw.includes('MORA')));
+                              const isParcialPorValor = estRaw !== 'PAGA' && vCuo > 0 && vPactada > 0 && vCuo < (vPactada - 5000);
+                              const isAbono = estRaw.startsWith('ABONO') || obsRaw.includes('ABONO EN MORA') || obsRaw.includes('ABONO AL DÍA') || isParcialPorValor || (estRaw !== 'PAGA' && totalCubierto > 0 && totalCubierto < vCuo - 50);
 
                               if (isAbono) {
                                 return (
@@ -950,12 +953,12 @@ export default function LoteDetalleWorkspace({
                                     style={{
                                       display: 'inline-flex', alignItems: 'center', gap: 4,
                                       padding: '3px 8px', borderRadius: 6, fontSize: 10, fontWeight: 800,
-                                      background: isMora ? '#fee2e2' : '#fef3c7',
-                                      color: isMora ? '#b91c1c' : '#b45309',
-                                      border: isMora ? '1.5px solid #ef4444' : '1.5px solid #f59e0b',
+                                      background: isMora ? '#f3e8ff' : '#fef3c7',
+                                      color: isMora ? '#7e22ce' : '#b45309',
+                                      border: isMora ? '1.5px solid #9333ea' : '1.5px solid #f59e0b',
                                       whiteSpace: 'nowrap'
                                     }}>
-                                    <span>{isMora ? '🔴' : '🟡'}</span>
+                                    <span>{isMora ? '🟣' : '🟡'}</span>
                                     <span>{isMora ? 'ABONO EN MORA' : 'ABONO AL DÍA'}</span>
                                   </span>
                                 );

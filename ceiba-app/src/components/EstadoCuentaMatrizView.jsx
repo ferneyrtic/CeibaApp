@@ -205,13 +205,13 @@ export default function EstadoCuentaMatrizView({ venta: propVenta, cuotas: propC
       const isMora = d.isVencida || String(d.estado).includes('MORA');
       return (
         <span style={{
-          background: isMora ? 'rgba(239, 68, 68, 0.16)' : 'rgba(245, 158, 11, 0.16)',
-          color: isMora ? '#ef4444' : '#d97706',
-          fontWeight: 700,
+          background: isMora ? 'rgba(147, 51, 234, 0.16)' : 'rgba(245, 158, 11, 0.16)',
+          color: isMora ? '#7e22ce' : '#d97706',
+          fontWeight: 800,
           padding: '2px 5px',
           borderRadius: 4,
           fontSize: 8.5,
-          border: isMora ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(245, 158, 11, 0.3)',
+          border: isMora ? '1px solid rgba(147, 51, 234, 0.4)' : '1px solid rgba(245, 158, 11, 0.35)',
           whiteSpace: 'nowrap'
         }} title={isMora ? 'Abono parcial vencido (en mora por saldo pendiente)' : 'Abono parcial al día'}>
           {isMora ? 'ABONO EN MORA' : 'ABONO AL DÍA'}
@@ -288,11 +288,11 @@ export default function EstadoCuentaMatrizView({ venta: propVenta, cuotas: propC
       const isMora = d.isVencida || String(d.estado).includes('MORA');
       return (
         <div style={{ lineHeight: 1.2 }}>
-          <div style={{ fontWeight: 700, color: isMora ? '#dc2626' : '#d97706', fontSize: 10 }}>
+          <div style={{ fontWeight: 700, color: isMora ? '#9333ea' : '#d97706', fontSize: 10 }}>
             {d.fechaPago || d.fecha}
           </div>
           {d.fechaVenc && (
-            <div style={{ fontSize: 8, color: isMora ? '#dc2626' : 'var(--text-muted)' }}>
+            <div style={{ fontSize: 8, color: isMora ? '#9333ea' : 'var(--text-muted)' }}>
               Venc: {d.fechaVenc}
             </div>
           )}

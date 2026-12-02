@@ -54,8 +54,10 @@ export const calculateCuotasCoverage = (cuotas = [], venta = {}) => {
     }
     const saldoNeto = esSaltada ? 0 : Math.max(0, nominal - cubierto);
 
+    const obsUpper = String(c.observacion || '').toUpperCase();
     const esPaga = esSaltada || (cubierto >= nominal - 2000 && nominal > 0) || (String(c.estado_cuota || '').toUpperCase() === 'PAGA');
-    const esAbono = !esPaga && cubierto > 0;
+    const esParcialPorValor = !esSaltada && !esPaga && nominal > 0 && cuotaPactada > 0 && nominal < (cuotaPactada - 5000);
+    const esAbono = !esPaga && (cubierto > 0 || obsUpper.includes('ABONO EN MORA') || obsUpper.includes('ABONO AL DÍA') || esParcialPorValor);
     const abonoPrevio = esSaltada ? 0 : Math.max(0, cubierto - vPagDirecto);
 
     let estadoCalculado = 'PROGRAMADA';
@@ -65,11 +67,13 @@ export const calculateCuotasCoverage = (cuotas = [], venta = {}) => {
     return {
       ...c,
       nominal,
+      cuotaPactada,
       cubierto,
       saldoNeto,
       abonoPrevio,
       estadoCalculado,
-      esSaltada
+      esSaltada,
+      esParcialPorValor
     };
   });
 };
@@ -150,12 +154,15 @@ export const resolveCuotaDisplay = (cuota, numCuota, plazoTotal) => {
 
   // 2. Es ABONO parcial si:
   // - No es paga completa y tiene abono cubierto > 0
-  // - O su estado es 'ABONO', 'ABONO AL DÍA', 'ABONO EN MORA'
-  const esAbono = !esPagaCompleta && (cuota?.estadoCalculado === 'ABONO' || estadoRaw.startsWith('ABONO') || cubiertoNum > 0);
+  // - O su estado/observación indica ABONO AL DÍA / ABONO EN MORA o el valor de cuota fue reducido manualmente por abono previo
+  const obsUpper = String(cuota?.observacion || '').toUpperCase();
+  const esAbonoPorObs = obsUpper.includes('ABONO EN MORA') || obsUpper.includes('ABONO AL DÍA');
+  const esAbono = !esPagaCompleta && (cuota?.estadoCalculado === 'ABONO' || estadoRaw.startsWith('ABONO') || cubiertoNum > 0 || esAbonoPorObs || cuota?.esParcialPorValor);
 
   if (esAbono) {
-    const moraActual = isVencida || estadoRaw === 'ABONO EN MORA' || estadoRaw === 'VENCIDA' || estadoRaw.includes('MORA');
+    const moraActual = obsUpper.includes('ABONO EN MORA') || (!obsUpper.includes('ABONO AL DÍA') && (isVencida || estadoRaw === 'ABONO EN MORA' || estadoRaw === 'VENCIDA' || estadoRaw.includes('MORA')));
     const estadoAbono = moraActual ? 'ABONO EN MORA' : 'ABONO AL DÍA';
+    const valorAbonoDisplay = cubiertoNum > 0 ? formatCOP(cubiertoNum) : (valCuotaNum > 0 ? formatCOP(valCuotaNum) : '—');
     return {
       num: `CUOTA ${numCuota}`,
       fecha: fechaPago || fechaVenc,
@@ -164,10 +171,10 @@ export const resolveCuotaDisplay = (cuota, numCuota, plazoTotal) => {
       estado: estadoAbono,
       isAbono: true,
       isVencida: moraActual,
-      valor: formatCOP(cubiertoNum),
+      valor: valorAbonoDisplay,
       saldoPendiente: saldoNetoNum,
-      color: moraActual ? [220, 38, 38] : [217, 119, 6],
-      cssColor: moraActual ? '#dc2626' : '#d97706',
+      color: moraActual ? [147, 51, 234] : [217, 119, 6],
+      cssColor: moraActual ? '#9333ea' : '#d97706',
       fontStyle: 'bold',
       isExceeded: false,
     };

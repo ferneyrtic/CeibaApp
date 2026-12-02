@@ -22,9 +22,15 @@ export default function ModalEditarCuota({ cuota, onClose, onSuccess }) {
   }
 
   const todayStr = new Date().toISOString().slice(0, 10);
+  const obsInitUpper = String(cuota?.observacion || '').toUpperCase();
   const isVencidaInit = cuota?.fecha_vencimiento && String(cuota.fecha_vencimiento).slice(0, 10) < todayStr;
-  const isAbonoInicial = (cuota?.estado_cuota !== 'PAGA' && (Number(cuota?.valor_pagado) || 0) > 0);
-  const estadoInicial = isAbonoInicial
+  const isAbonoInicial = (cuota?.estado_cuota !== 'PAGA' && (Number(cuota?.valor_pagado) || 0) > 0) ||
+    obsInitUpper.includes('ABONO EN MORA') || obsInitUpper.includes('ABONO AL DÍA');
+  const estadoInicial = obsInitUpper.includes('ABONO EN MORA')
+    ? 'ABONO EN MORA'
+    : obsInitUpper.includes('ABONO AL DÍA')
+    ? 'ABONO AL DÍA'
+    : isAbonoInicial
     ? (isVencidaInit || cuota?.estado_cuota === 'VENCIDA' ? 'ABONO EN MORA' : 'ABONO AL DÍA')
     : (cuota?.estado_cuota || 'AL DÍA');
 
@@ -59,11 +65,19 @@ export default function ModalEditarCuota({ cuota, onClose, onSuccess }) {
       }
 
       let estadoDb = estadoCuota;
+      // Limpiar etiquetas previas de abono antes de aplicar la nueva
+      obsFinal = obsFinal
+        .replace(/\[ABONO EN MORA\]\s*/gi, '')
+        .replace(/\[ABONO AL DÍA\]\s*/gi, '')
+        .trim();
+
       if (estadoCuota === 'ABONO AL DÍA' || estadoCuota === 'ABONO') {
-        const todayStr = new Date().toISOString().slice(0, 10);
-        estadoDb = (fechaVencimiento && fechaVencimiento < todayStr) ? 'VENCIDA' : 'AL DÍA';
+        const tStr = new Date().toISOString().slice(0, 10);
+        estadoDb = (fechaVencimiento && fechaVencimiento < tStr) ? 'VENCIDA' : 'AL DÍA';
+        obsFinal = obsFinal ? `[ABONO AL DÍA] ${obsFinal}` : '[ABONO AL DÍA]';
       } else if (estadoCuota === 'ABONO EN MORA') {
         estadoDb = 'VENCIDA';
+        obsFinal = obsFinal ? `[ABONO EN MORA] ${obsFinal}` : '[ABONO EN MORA]';
       }
 
       await actualizarCuotaManual(cuota.id, {
@@ -164,8 +178,8 @@ export default function ModalEditarCuota({ cuota, onClose, onSuccess }) {
                 { key: 'AL DÍA', label: '🔵 AL DÍA', color: '#1d4ed8', bg: '#dbeafe', border: '#3b82f6' },
                 { key: 'POR VENCER', label: '🟠 POR VENCER', color: '#c2410c', bg: '#ffedd5', border: '#f97316' },
                 { key: 'ABONO AL DÍA', label: '🟡 ABONO AL DÍA', color: '#b45309', bg: '#fef3c7', border: '#f59e0b' },
-                { key: 'ABONO EN MORA', label: '🔴 ABONO EN MORA', color: '#b91c1c', bg: '#fee2e2', border: '#ef4444' },
-                { key: 'VENCIDA', label: '⛔ VENCIDA', color: '#991b1b', bg: '#fecaca', border: '#dc2626' },
+                { key: 'ABONO EN MORA', label: '🟣 ABONO EN MORA', color: '#7e22ce', bg: '#f3e8ff', border: '#9333ea' },
+                { key: 'VENCIDA', label: '🔴 VENCIDA', color: '#991b1b', bg: '#fecaca', border: '#dc2626' },
               ].map(st => {
                 const active = estadoCuota === st.key;
                 return (
@@ -205,14 +219,14 @@ export default function ModalEditarCuota({ cuota, onClose, onSuccess }) {
             justifyContent: 'space-between',
             alignItems: 'center',
             gap: 10,
-            background: estadoCuota === 'ABONO EN MORA' ? '#fef2f2' : '#fffbeb',
-            border: estadoCuota === 'ABONO EN MORA' ? '1.5px solid #fca5a5' : '1.5px solid #fcd34d',
-            color: estadoCuota === 'ABONO EN MORA' ? '#991b1b' : '#92400e',
+            background: estadoCuota === 'ABONO EN MORA' ? '#faf5ff' : '#fffbeb',
+            border: estadoCuota === 'ABONO EN MORA' ? '1.5px solid #c084fc' : '1.5px solid #fcd34d',
+            color: estadoCuota === 'ABONO EN MORA' ? '#6b21a8' : '#92400e',
           }}>
             <div>
               {estadoCuota === 'ABONO EN MORA' ? (
                 <>
-                  <strong>🔴 ABONO EN MORA (Cuota vencida con pago parcial):</strong> El cliente abonó una parte, pero la fecha de vencimiento ya pasó y el saldo faltante sigue contando como <strong>mora</strong>.
+                  <strong>🟣 ABONO EN MORA (Cuota vencida con pago parcial):</strong> El cliente abonó una parte, pero la fecha de vencimiento ya pasó y el saldo faltante sigue contando como <strong>mora</strong>.
                 </>
               ) : (
                 <>
@@ -226,7 +240,7 @@ export default function ModalEditarCuota({ cuota, onClose, onSuccess }) {
                 background: '#ffffff', border: '1px solid rgba(0,0,0,0.08)', fontWeight: 700
               }}>
                 <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Faltante</div>
-                <div style={{ color: estadoCuota === 'ABONO EN MORA' ? '#dc2626' : '#d97706' }}>
+                <div style={{ color: estadoCuota === 'ABONO EN MORA' ? '#9333ea' : '#d97706' }}>
                   {formatCOP(Math.max(0, (Number(valorCuota) || 0) - (Number(valorPagado) || 0)))}
                 </div>
               </div>
