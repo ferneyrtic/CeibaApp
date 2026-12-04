@@ -71,7 +71,7 @@ export const ROLE_PERMISSIONS = {
     canGenerateContrato: true,
     canLiberarLote: true,
     canManageUsers: false,
-    canViewHistorialAcciones: false,
+    canViewHistorialAcciones: true,
     canManagePermissions: true,
     label: 'Contadora',
     badgeColor: '#1d4ed8',
